@@ -9,7 +9,11 @@ export default function Entrar() {
   const [email, setEmail] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   useEffect(() => {
-    const sub = supabase?.auth.onAuthStateChange((_, s) => setEmail(s?.user.email ?? null));
+    const sub = supabase?.auth.onAuthStateChange((_, s) => {
+      const ir = new URLSearchParams(location.search).get("ir");
+      if (s && ir && ["/cliente", "/loja", "/entregador"].includes(ir)) location.replace(ir);
+      setEmail(s?.user.email ?? null);
+    });
     return () => sub?.data.subscription.unsubscribe();
   }, []);
   async function enviar(e: FormEvent<HTMLFormElement>) {

@@ -86,7 +86,7 @@ export default function Painel() {
   }
 
   if (!pronto) return <main className="auth"><p>{msg || "Carregando..."}</p></main>;
-  if (!uid) return <main className="auth"><p>Entre na sua conta para acessar o painel.</p><Link href="/entrar">Entrar</Link></main>;
+  if (!uid) return <main className="auth"><h1>Área do lojista</h1><p>Crie sua conta ou entre para cadastrar sua loja.</p><Link href="/entrar?ir=/loja">Criar conta ou entrar</Link></main>;
   const imagem = { type: "file", accept: "image/jpeg,image/png,image/webp" };
   return <main className="auth painel">
     <Link href="/">Início</Link>

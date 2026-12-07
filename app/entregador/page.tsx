@@ -37,7 +37,7 @@ export default function Entregador() {
   const entregues = d.minhas.filter(p => p.status === "entregue");
   return <main className="auth painel">
     <Link href="/">Início</Link><h1>Entregador</h1><p role="status">{msg}</p>
-    {!d.uid ? <Link href="/entrar">Entre na sua conta</Link> : !d.eu ? <form onSubmit={cadastrar}>
+    {!d.uid ? <Link href="/entrar?ir=/entregador">Criar conta ou entrar para ser entregador</Link> : !d.eu ? <form onSubmit={cadastrar}>
       <input name="nome" placeholder="Nome completo" required minLength={3} />
       <input name="tel" type="tel" placeholder="Telefone com DDD" required minLength={10} />
       <input name="cpf" inputMode="numeric" placeholder="CPF" required minLength={11} />

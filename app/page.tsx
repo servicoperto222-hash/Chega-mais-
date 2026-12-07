@@ -17,7 +17,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
     <main>
       <header className="topbar">
         <a className="brand" href="/"><img src="/marca.png" alt="Chega Mais Delivery" height={60}/></a>
-        <nav><a className="active" href="/">Início</a><a href="#categorias">Categorias</a><a href="#lojas">Lojas</a><a href="#sobre">Sobre</a></nav>
+        <nav><a className="active" href="/">Início</a><a href="/cliente">Cliente</a><a href="/loja">Lojista</a><a href="/entregador">Entregador</a></nav>
         <div className="actions"><Link className="cart" href="/entrar"><UserRound size={17}/> Minha conta</Link></div>
       </header>
 
@@ -49,7 +49,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
         <div className="storeGrid">{stores.map((s) => <Link className="storeCard" href={`/l/${s.id}`} key={s.id}><div className="storePhoto pink">{s.logo_url ? <img src={s.logo_url} alt="" className="thumb"/> : <Store size={48}/>}</div><div className="storeInfo"><b>{s.nome}</b><small>{s.descricao}</small><div className="storeMeta"><span>{s.cidade}</span></div></div></Link>)}</div>}
       </section>
 
-      <section className="appBanner"><div><span className="eyebrow">SEU DELIVERY FAVORITO</span><h2>Peça fácil. Receba rapidinho.</h2><p>Encontre seus lugares favoritos em um só aplicativo.</p><Link className="whiteButton" href="/entrar">Criar minha conta</Link>{" "}<Link className="whiteButton" href="/entregador">Quero ser entregador</Link></div><div className="phone">📱<b>CHEGA MAIS</b><small>Seu pedido está a caminho!</small></div></section>
+      <section className="appBanner"><div><span className="eyebrow">SEU DELIVERY FAVORITO</span><h2>Peça fácil. Receba rapidinho.</h2><p>Encontre seus lugares favoritos em um só aplicativo.</p><Link className="whiteButton" href="/entrar">Criar minha conta</Link>{" "}<Link className="whiteButton" href="/loja">Cadastrar minha loja</Link>{" "}<Link className="whiteButton" href="/entregador">Quero ser entregador</Link></div><div className="phone">📱<b>CHEGA MAIS</b><small>Seu pedido está a caminho!</small></div></section>
 
       <footer ><a className="brand footerBrand" href="#"><span className="brandIcon"><Bike size={30}/></span><span>CHEGA <b>MAIS</b><small>DELIVERY</small></span></a><p>Conectando você ao que há de melhor!</p><small>Pedro Canário – ES e região</small></footer>
     </main>
