@@ -1,0 +1,44 @@
+on:
+  push:
+    paths: [.github/workflows/areas.yml]
+permissions:
+  contents: write
+jobs:
+  areas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'FIM'
+          import re,os
+          def sub(f,a,b):
+              s=open(f,encoding='utf-8').read()
+              assert a in s,(f,a)
+              open(f,'w',encoding='utf-8').write(s.replace(a,b,1))
+          f='app/page.tsx'
+          s=open(f,encoding='utf-8').read()
+          s=re.sub(r'<nav>.*?</nav>','<nav><a className="active" href="/">Início</a><a href="/cliente">Cliente</a><a href="/loja">Lojista</a><a href="/entregador">Entregador</a></nav>',s)
+          open(f,'w',encoding='utf-8').write(s)
+          sub(f,'<Link className="whiteButton" href="/entregador">','<Link className="whiteButton" href="/loja">Cadastrar minha loja</Link>{" "}<Link className="whiteButton" href="/entregador">')
+          sub('app/loja/page.tsx','<p>Entre na sua conta para acessar o painel.</p><Link href="/entrar">Entrar</Link>','<h1>Área do lojista</h1><p>Crie sua conta ou entre para cadastrar sua loja.</p><Link href="/entrar?ir=/loja">Criar conta ou entrar</Link>')
+          sub('app/entregador/page.tsx','<Link href="/entrar">Entre na sua conta</Link>','<Link href="/entrar?ir=/entregador">Criar conta ou entrar para ser entregador</Link>')
+          sub('app/entrar/page.tsx','((_, s) => setEmail(s?.user.email ?? null));','((_, s) => {\n      const ir = new URLSearchParams(location.search).get("ir");\n      if (s && ir && ["/cliente", "/loja", "/entregador"].includes(ir)) location.replace(ir);\n      setEmail(s?.user.email ?? null);\n    });')
+          os.makedirs('app/cliente',exist_ok=True)
+          open('app/cliente/page.tsx','w',encoding='utf-8').write('''import Link from "next/link";
+
+          export default function Cliente() {
+            return <main className="auth">
+              <h1>Área do cliente</h1>
+              <Link href="/entrar?ir=/cliente">Criar conta ou entrar</Link>
+              <Link href="/#lojas">Fazer um pedido</Link>
+              <Link href="/pedidos">Meus pedidos</Link>
+              <Link href="/">Início</Link>
+            </main>;
+          }
+          ''')
+          FIM
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add app
+          git commit -m areas
+          git push
