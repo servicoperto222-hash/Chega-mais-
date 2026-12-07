@@ -1,0 +1,17 @@
+on: push
+permissions:
+  contents: write
+jobs:
+  extrair:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o chega-mais-etapa7.zip
+          cp -a chega-mais-delivery/. .
+          rm -rf chega-mais-delivery chega-mais-etapa7.zip
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add -A
+          git commit -m site
+          git push
