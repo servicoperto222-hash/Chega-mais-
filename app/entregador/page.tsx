@@ -1,4 +1,5 @@
 "use client";
+import Alerta from "./Alerta";
 import { useEffect, useState, FormEvent } from "react";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
@@ -47,7 +48,7 @@ export default function Entregador() {
     </form> : !d.eu.aprovado ? <p>Cadastro aguardando aprovação.</p> : <>
       <button onClick={() => agir(supabase!.from("couriers").update({ online: !d.eu.online }).eq("id", d.uid!))}>{d.eu.online ? "Online (tocar para sair)" : "Offline (tocar para ficar online)"}</button>
       <p>Ganhos: <b>{reais(entregues.reduce((s, p) => s + p.taxa_centavos, 0))}</b> em {entregues.length} entrega(s)</p>
-      <h2>Disponíveis</h2>
+      <h2>Disponíveis</h2><Alerta ids={d.livres.map(p => p.id)} />
       {d.livres.length === 0 && <p>Nenhuma no momento.</p>}
       {d.livres.map(p => <article key={p.id}><p><b>#{p.id} {p.loja}</b><br />Retirar: {p.retirada}<br />Você ganha {reais(p.taxa)}</p><button onClick={() => agir(supabase!.rpc("aceitar_entrega", { pedido: p.id }))}>Aceitar</button></article>)}
       <h2>Minhas entregas</h2>
