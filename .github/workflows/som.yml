@@ -1,0 +1,50 @@
+on:
+  push:
+    paths: [.github/workflows/som.yml]
+permissions:
+  contents: write
+jobs:
+  som:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > app/entregador/Alerta.tsx <<'FIM'
+          "use client";
+          import { useEffect, useRef, useState } from "react";
+
+          export default function Alerta({ ids }: { ids: number[] }) {
+            const som = useRef<AudioContext | null>(null);
+            const vistos = useRef<number[]>([]);
+            const [ligado, setLigado] = useState(false);
+            function tocar() {
+              const c = som.current;
+              if (!c) return;
+              c.resume();
+              [0, 0.4, 0.8].forEach(t => {
+                const o = c.createOscillator();
+                o.frequency.value = 950;
+                o.connect(c.destination);
+                o.start(c.currentTime + t);
+                o.stop(c.currentTime + t + 0.25);
+              });
+              navigator.vibrate?.([300, 150, 300]);
+            }
+            useEffect(() => {
+              if (ids.some(i => !vistos.current.includes(i))) tocar();
+              vistos.current = ids;
+            }, [ids.join()]);
+            return <button onClick={() => {
+              som.current ??= new AudioContext();
+              setLigado(true);
+              tocar();
+              navigator.wakeLock?.request("screen").catch(() => {});
+            }}>{ligado ? "Alerta ligado (tocar para testar)" : "Ligar alerta sonoro"}</button>;
+          }
+          FIM
+          sed -i 's#<h2>Disponíveis</h2>#&<Alerta ids={d.livres.map(p => p.id)} />#; 1a import Alerta from "./Alerta";' app/entregador/page.tsx
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add app
+          git commit -m som
+          git push
