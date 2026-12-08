@@ -18,7 +18,7 @@ export default function Entrar() {
   useEffect(() => {
     const sub = supabase?.auth.onAuthStateChange((_, s) => {
       const ir = new URLSearchParams(location.search).get("ir");
-      if (s && ir && ["/cliente", "/loja", "/entregador"].includes(ir)) location.replace(ir === "/cliente" ? "/" : ir);
+      if (s && ir && ["/cliente", "/loja", "/entregador", ir.startsWith("/l/") ? ir : ""].includes(ir)) location.replace(ir === "/cliente" ? "/" : ir);
       setEmail(s?.user.email ?? null);
     });
     return () => sub?.data.subscription.unsubscribe();
