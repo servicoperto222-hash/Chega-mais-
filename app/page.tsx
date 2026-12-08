@@ -26,7 +26,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
         <div className="c-acoes">
           <Link href="/pedidos" aria-label="Meus pedidos"><Bell size={28} /></Link>
           <details><summary aria-label="Menu"><Menu size={32} /></summary>
-            <nav><Link href="/cliente">Cliente</Link><Link href="/loja">Lojista</Link><Link href="/entregador">Entregador</Link><Link href="/entrar">Minha conta</Link></nav>
+            <nav><Link href="/entrar?ir=/cliente">Cliente</Link><Link href="/entrar?ir=/loja">Lojista</Link><Link href="/entrar?ir=/entregador">Entregador</Link><Link href="/entrar">Minha conta</Link></nav>
           </details>
         </div>
       </div>
@@ -47,6 +47,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
         <Fav id={l.id} />
       </article>)}</div>}
     <a href="#lojas"><img className="c-banner" src="/faixa.jpg" alt="Entrega rápida e segura!" /></a>
-    <div className="c-parceiros"><Link href="/loja">Cadastrar minha loja</Link><Link href="/entregador">Quero ser entregador</Link></div>
+    <div className="c-parceiros"><Link href="/entrar?ir=/loja">Cadastrar minha loja</Link><Link href="/entrar?ir=/entregador">Quero ser entregador</Link></div>
   </main>;
 }
