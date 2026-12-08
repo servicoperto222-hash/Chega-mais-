@@ -1,0 +1,17 @@
+on:
+  push:
+    paths: [.github/workflows/corrigir.yml]
+permissions:
+  contents: write
+jobs:
+  corrigir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sed -i '/value="pix" defaultChecked/d; s#value="dinheiro" />#value="dinheiro" defaultChecked />#; s#router.push("/entrar")#router.push(`/entrar?ir=/l/${id}`)#' 'app/l/[id]/page.tsx'
+          sed -i 's#"/entregador"\].includes(ir)#"/entregador", ir.startsWith("/l/") ? ir : ""].includes(ir)#' app/entrar/page.tsx
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git commit -am corrigir
+          git push
