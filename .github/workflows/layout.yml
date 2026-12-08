@@ -1,0 +1,20 @@
+on:
+  push:
+    paths: [layout.zip]
+permissions:
+  contents: write
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git push origin HEAD:refs/heads/backup-antes-layout
+          git checkout -b novo-layout
+          unzip -o layout.zip
+          rm layout.zip
+          git add -A app public layout.zip
+          git commit -m novo-layout
+          git push -f origin novo-layout
