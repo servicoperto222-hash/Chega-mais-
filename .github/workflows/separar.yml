@@ -1,0 +1,44 @@
+on:
+  push:
+    paths: [.github/workflows/separar.yml]
+permissions:
+  contents: write
+jobs:
+  separar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > app/entrar/Menu.tsx <<'FIM'
+          "use client";
+          import { useEffect, useState } from "react";
+          import Link from "next/link";
+          import { supabase } from "../../lib/supabase";
+
+          export default function Menu() {
+            const [area, setArea] = useState<string[] | null>(null);
+            useEffect(() => {
+              (async () => {
+                const id = (await supabase!.auth.getUser()).data.user?.id;
+                if (!id) return;
+                const [p, l, e] = await Promise.all([
+                  supabase!.from("profiles").select("papel").eq("id", id).maybeSingle(),
+                  supabase!.from("stores").select("id").eq("owner_id", id).maybeSingle(),
+                  supabase!.from("couriers").select("id").eq("id", id).maybeSingle(),
+                ]);
+                setArea(p.data?.papel === "admin" ? ["/admin", "Administração"]
+                  : l.data ? ["/loja", "Painel da loja"]
+                  : e.data ? ["/entregador", "Minhas entregas"]
+                  : ["/pedidos", "Meus pedidos"]);
+              })();
+            }, []);
+            return area ? <Link className="opcao" href={area[0]}>{area[1]}</Link> : <p>Carregando...</p>;
+          }
+          FIM
+          sed -i 's#<Link href="/pedidos">.*Painel da loja</Link>#<Menu />#; 1a import Menu from "./Menu";' app/entrar/page.tsx
+          echo '.auth a.opcao{border:2px solid var(--pink);color:var(--pink);padding:14px;border-radius:30px;font-weight:900}' >> app/globals.css
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add app
+          git commit -m separar
+          git push
