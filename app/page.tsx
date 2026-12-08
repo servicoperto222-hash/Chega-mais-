@@ -1,57 +1,52 @@
-import { Search, UserRound, ShoppingCart, Bike, MapPin, Clock3, ShieldCheck, Headphones, ChevronRight, Utensils, Pizza, Store, Pill, CupSoda, CakeSlice, Flower2, PawPrint, Zap } from "lucide-react";
-
 import Link from "next/link";
+import { Bell, Menu, MapPin, Search, Sandwich, Pizza, ConciergeBell, ShoppingBasket, Pill, CupSoda, CakeSlice, Flower2, PawPrint, Store, Star, Utensils, ChevronRight } from "lucide-react";
 import { supabase } from "../lib/supabase";
+import Fav from "./Fav";
 
 export const dynamic = "force-dynamic";
 
+const icones: Record<string, typeof Store> = { Lanches: Sandwich, Pizzarias: Pizza, Restaurantes: ConciergeBell, Mercados: ShoppingBasket, "Farmácias": Pill, Bebidas: CupSoda, Doces: CakeSlice, Flores: Flower2, "Pet Shop": PawPrint };
+
 export default async function Home({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string }> }) {
   const { q, cat } = await searchParams;
-  const categories = (await supabase?.from("categories").select("id,nome,icone").order("id"))?.data ?? [];
-  let query = supabase?.from("stores").select("id,nome,descricao,cidade,logo_url").eq("aprovado", true);
-  if (q) query = query?.ilike("nome", `%${q}%`);
-  if (cat && Number(cat)) query = query?.eq("category_id", Number(cat));
-  const res = await query;
-  const stores = res?.data ?? [];
-  return (
-    <main>
-      <header className="topbar">
-        <a className="brand" href="/"><img src="/marca.png" alt="Chega Mais Delivery" height={60}/></a>
-        <nav><a className="active" href="/">Início</a><a href="/cliente">Cliente</a><a href="/loja">Lojista</a><a href="/entregador">Entregador</a></nav>
-        <div className="actions"><Link className="cart" href="/entrar"><UserRound size={17}/> Minha conta</Link></div>
-      </header>
-
-      <section className="hero">
-        <div className="heroCopy">
-          <span className="eyebrow">DELIVERY NA SUA REGIÃO</span>
-          <h1>Chega Mais <em>Delivery</em></h1>
-          <p className="slogan">Seu pedido, mais perto de você!</p>
-          <div className="benefits"><span><Zap/> Entrega rápida</span><span><ShieldCheck/> Compra segura</span><span><ShoppingCart/> Várias opções</span></div>
-          <form className="search" action="/"><Search/><input name="q" defaultValue={q} aria-label="Buscar" placeholder="Busque restaurantes, lojas..."/><button>Buscar</button></form>
+  const categorias = (await supabase?.from("categories").select("id,nome").order("id"))?.data ?? [];
+  const taxa = (await supabase?.from("config").select("taxa_centavos").single())?.data?.taxa_centavos;
+  const res = await supabase?.from("stores").select("id,nome,descricao,cidade,logo_url,capa_url,category_id").eq("aprovado", true).order("nome");
+  let lojas = res?.data ?? [];
+  if (cat) lojas = lojas.filter(l => l.category_id === Number(cat));
+  if (q) {
+    const termo = q.toLocaleLowerCase("pt-BR");
+    const achados = (await supabase?.from("products").select("store_id").eq("disponivel", true).ilike("nome", `%${q}%`))?.data ?? [];
+    lojas = lojas.filter(l => l.nome.toLocaleLowerCase("pt-BR").includes(termo) || achados.some(p => p.store_id === l.id));
+  }
+  return <main className="c-home">
+    <header className="c-topo">
+      <div className="c-linha">
+        <Link href="/"><img src="/logo-chega.png" alt="Chega+" className="c-logo" /></Link>
+        <div className="c-acoes">
+          <Link href="/pedidos" aria-label="Meus pedidos"><Bell size={28} /></Link>
+          <details><summary aria-label="Menu"><Menu size={32} /></summary>
+            <nav><Link href="/entrar?ir=/cliente">Cliente</Link><Link href="/entrar?ir=/loja">Lojista</Link><Link href="/entrar?ir=/entregador">Entregador</Link><Link href="/entrar">Minha conta</Link></nav>
+          </details>
         </div>
-        <div className="heroArt"><img className="heroLogo" src="/logo.png" alt="Chega Mais Delivery: seu pedido, mais perto de você!"/></div>
-      </section>
-
-      <section className="categoryPanel" id="categorias">
-        {categories.map((c) => <a className="category" href={`/?cat=${c.id}#lojas`} key={c.id}><span>{c.icone}</span><b>{c.nome}</b></a>)}
-      </section>
-
-      <section className="trustbar" id="sobre">
-        <div><MapPin/><span><b>Atendimento</b><small>em Pedro Canário e região</small></span></div>
-        <div><Clock3/><span><b>Entrega rápida</b><small>e prática</small></span></div>
-        <div><ShieldCheck/><span><b>Seus dados</b><small>protegidos</small></span></div>
-        <div><Headphones/><span><b>Suporte</b><small>quando precisar</small></span></div>
-      </section>
-
-      <section className="stores" id="lojas">
-        <div className="sectionHeading"><h2>Estabelecimentos</h2><a href="/#lojas">Ver todos <ChevronRight size={16}/></a></div>
-        {!res || res.error ? <p>Não foi possível carregar as lojas agora.</p> : stores.length === 0 ? <p>Nenhum estabelecimento encontrado.</p> :
-        <div className="storeGrid">{stores.map((s) => <Link className="storeCard" href={`/l/${s.id}`} key={s.id}><div className="storePhoto pink">{s.logo_url ? <img src={s.logo_url} alt="" className="thumb"/> : <Store size={48}/>}</div><div className="storeInfo"><b>{s.nome}</b><small>{s.descricao}</small><div className="storeMeta"><span>{s.cidade}</span></div></div></Link>)}</div>}
-      </section>
-
-      <section className="appBanner"><div><span className="eyebrow">SEU DELIVERY FAVORITO</span><h2>Peça fácil. Receba rapidinho.</h2><p>Encontre seus lugares favoritos em um só aplicativo.</p><Link className="whiteButton" href="/entrar">Criar minha conta</Link>{" "}<Link className="whiteButton" href="/loja">Cadastrar minha loja</Link>{" "}<Link className="whiteButton" href="/entregador">Quero ser entregador</Link></div><div className="phone">📱<b>CHEGA MAIS</b><small>Seu pedido está a caminho!</small></div></section>
-
-      <footer ><a className="brand footerBrand" href="#"><span className="brandIcon"><Bike size={30}/></span><span>CHEGA <b>MAIS</b><small>DELIVERY</small></span></a><p>Conectando você ao que há de melhor!</p><small>Pedro Canário – ES e região</small></footer>
-    </main>
-  );
+      </div>
+      <p className="c-local"><MapPin size={18} /> Pedro Canário - ES</p>
+      <form action="/" className="c-busca"><Search size={22} /><input name="q" defaultValue={q} aria-label="Buscar" placeholder="O que você deseja pedir?" /></form>
+    </header>
+    <a href="#lojas"><img className="c-banner" src="/banner.jpg" alt="Chega+ sua fome, mais rápido! Peça agora" /></a>
+    <div className="c-titulo"><h2><Utensils /> Categorias</h2><Link href="/">Ver todas <ChevronRight size={18} /></Link></div>
+    <div className="c-cats">{categorias.map(c => { const Icone = icones[c.nome] ?? Store; return <Link key={c.id} href={`/?cat=${c.id}#lojas`} className={cat === String(c.id) ? "on" : ""}><Icone size={34} /><b>{c.nome}</b></Link>; })}</div>
+    <div className="c-titulo" id="lojas"><h2><Star fill="currentColor" /> Destaques</h2><Link href="/#lojas">Ver mais <ChevronRight size={18} /></Link></div>
+    {!res || res.error ? <p>Não foi possível carregar as lojas agora.</p> : !lojas.length ? <p>Nenhum estabelecimento encontrado.</p> :
+      <div className="c-lojas">{lojas.map(l => <article key={l.id}>
+        <Link href={`/l/${l.id}`}>
+          <div className="c-capa">{l.capa_url && <img src={l.capa_url} alt="" />}{l.logo_url ? <img className="c-marca" src={l.logo_url} alt="" /> : <Store className="c-marca" />}</div>
+          <b>{l.nome}</b><small>{l.descricao || l.cidade}</small>
+          {taxa != null && <span>Entrega {(taxa / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>}
+        </Link>
+        <Fav id={l.id} />
+      </article>)}</div>}
+    <a href="#lojas"><img className="c-banner" src="/faixa.jpg" alt="Entrega rápida e segura!" /></a>
+    <div className="c-parceiros"><Link href="/entrar?ir=/loja">Cadastrar minha loja</Link><Link href="/entrar?ir=/entregador">Quero ser entregador</Link></div>
+  </main>;
 }
