@@ -1,4 +1,5 @@
 "use client";
+import Menu from "./Menu";
 import { useEffect, useState, FormEvent } from "react";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
@@ -28,7 +29,7 @@ export default function Entrar() {
     setEnviando(false);
     setMsg(error ? "Não foi possível concluir. Confira os dados e tente novamente." : modo === "entrar" ? "" : "Confira seu e-mail para continuar.");
   }
-  if (email) return <main className="auth"><h1>Sua conta</h1><p>{email}</p><Link href="/pedidos">Meus pedidos</Link><Link href="/entregador">Sou entregador</Link><Link href="/admin">Administração</Link><Link href="/loja">Painel da loja</Link><button onClick={() => supabase?.auth.signOut()}>Sair</button><Link href="/">Voltar ao início</Link></main>;
+  if (email) return <main className="auth"><h1>Sua conta</h1><p>{email}</p><Menu /><button onClick={() => supabase?.auth.signOut()}>Sair</button><Link href="/">Voltar ao início</Link></main>;
   return <main className="auth">
     <h1>{modo === "entrar" ? "Entrar" : modo === "criar" ? "Criar conta" : "Recuperar senha"}</h1>
     <form onSubmit={enviar}>

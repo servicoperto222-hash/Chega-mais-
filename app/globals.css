@@ -5,3 +5,4 @@
 .whiteButton{display:inline-block}.auth{max-width:380px;margin:48px auto;padding:24px;display:grid;gap:12px;text-align:center}.auth form{display:grid;gap:12px}.auth input{font:inherit;padding:14px;border:1px solid var(--line);border-radius:14px}.auth button{background:var(--pink);color:#fff;padding:14px;border-radius:30px;font-weight:900}.auth button.link{background:none;color:var(--pink);padding:4px}
 .heroLogo{max-width:100%;max-height:310px;border-radius:28px}.brand img{height:60px;width:auto}.thumb{width:90px;height:90px;object-fit:cover;border-radius:14px}.painel{max-width:520px}.painel select{font:inherit;padding:14px;border-radius:14px}.linha{display:flex;gap:8px;align-items:center;justify-content:center}.linha span{width:80px;text-align:left}.linha input{min-width:0}
 .capa{width:100%;max-height:180px;object-fit:cover;border-radius:18px}
+.auth a.opcao{border:2px solid var(--pink);color:var(--pink);padding:14px;border-radius:30px;font-weight:900}
