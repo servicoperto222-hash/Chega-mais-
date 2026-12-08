@@ -1,0 +1,32 @@
+on:
+  push:
+    paths: [.github/workflows/cadastros.yml]
+permissions:
+  contents: write
+jobs:
+  cadastros:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: novo-layout
+      - run: |
+          python3 - <<'FIM'
+          def sub(f,a,b):
+              s=open(f,encoding='utf-8').read()
+              assert a in s,(f,a)
+              open(f,'w',encoding='utf-8').write(s.replace(a,b))
+          f='app/page.tsx'
+          for x in ['cliente','loja','entregador']:
+              sub(f,'href="/'+x+'"','href="/entrar?ir=/'+x+'"')
+          f='app/entrar/page.tsx'
+          sub(f,'const [enviando, setEnviando] = useState(false);','''const [enviando, setEnviando] = useState(false);
+            const [area, setArea] = useState("");
+            useEffect(() => {
+              const ir = new URLSearchParams(location.search).get("ir") ?? "";
+              const nome = ({ "/cliente": "cliente", "/loja": "lojista", "/entregador": "motoqueiro" } as Record<string, string>)[ir];
+              if (nome) { setArea(nome); setModo("criar"); }
+            }, []);''')
+          sub(f,'"Recuperar senha"}</h1>','"Recuperar senha"}{area && ` · ${area}`}</h1>')
+          sub(f,'options: { data:','options: { emailRedirectTo: `${location.origin}/entrar${location.search}`, data:')
+ %
