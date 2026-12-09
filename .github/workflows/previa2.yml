@@ -1,0 +1,21 @@
+on:
+  push:
+    paths: [layout.zip, .github/workflows/previa2.yml]
+permissions:
+  contents: write
+jobs:
+  previa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: novo-layout
+      - run: |
+          git fetch origin main
+          git checkout FETCH_HEAD -- layout.zip
+          unzip -o layout.zip
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add app public layout.zip
+          git commit -m visual
+          git push
