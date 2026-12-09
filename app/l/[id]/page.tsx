@@ -55,7 +55,7 @@ export default function Loja() {
     {escolhidos.length > 0 && taxa !== null && <form onSubmit={async e => {
       e.preventDefault();
       const f = new FormData(e.currentTarget);
-      if (!(await supabase!.auth.getSession()).data.session) return router.push("/entrar");
+      if (!(await supabase!.auth.getSession()).data.session) return router.push(`/entrar?ir=/l/${id}`);
       setEnviando(true);
       const { error } = await supabase!.rpc(f.get("pag") === "pix" ? "pedido_pix" : "criar_pedido", { loja: id, itens: escolhidos.map(p => ({ id: p.id, ...car[p.id] })), p_nome: f.get("nome"), p_tel: f.get("tel"), p_end: f.get("end"), ...(f.get("pag") === "pix" ? {} : { p_troco: f.get("troco") }) });
       if (error) { setEnviando(false); return setMsg(error.message); }
@@ -67,8 +67,7 @@ export default function Loja() {
       <input name="nome" placeholder="Seu nome" required minLength={3} />
       <input name="tel" type="tel" placeholder="Telefone com DDD" required minLength={10} />
       <input name="end" placeholder="Rua, número, bairro, cidade" required minLength={10} />
-      <label><input type="radio" name="pag" value="pix" defaultChecked /> Pix</label>
-      <label><input type="radio" name="pag" value="dinheiro" /> Dinheiro na entrega</label>
+      <label><input type="radio" name="pag" value="dinheiro" defaultChecked /> Dinheiro na entrega</label>
       <input name="troco" placeholder="Troco para quanto? (opcional)" />
       <button disabled={enviando}>Confirmar pedido</button>
       <p role="alert">{msg}</p>
