@@ -29,7 +29,7 @@ export default async function Home() {
     {!ofertas.length ? <p className="h-vazio">Ainda não há ofertas. As lojas publicam promoções no painel.</p> :
       <div className="h-ofertas">{ofertas.map(p => <Link key={p.id} href={`/l/${p.store_id}`}>
         <div className="h-foto">{p.foto_url && <img src={p.foto_url} alt="" />}<span>{Math.round(100 - (100 * p.promo_centavos) / p.preco_centavos)}% OFF</span></div>
-        <b>{p.nome}</b><small>{p.loja.nome}</small><p>{reais(p.promo_centavos)} <s>{reais(p.preco_centavos)}</s></p>
+        <b>{p.nome}</b><small>{p.loja?.nome}</small><p>{reais(p.promo_centavos)} <s>{reais(p.preco_centavos)}</s></p>
       </Link>)}</div>}
     <Link href="/descubra" className="h-descubra" style={{ backgroundImage: "linear-gradient(90deg,#f7036c 45%,#f7036c00),url(/cidade.jpg)" }}>
       <Compass size={44} /><div><b>Descubra negócios da cidade</b><small>Explore lojas e serviços em Pedro Canário</small></div><span>Explorar <ChevronRight size={16} /></span>
