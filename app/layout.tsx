@@ -1,5 +1,6 @@
 import "./globals.css";
 import "./novo.css";
+import "./chega.css";
 import type { Metadata } from "next";
 import Barra from "./Barra";
 

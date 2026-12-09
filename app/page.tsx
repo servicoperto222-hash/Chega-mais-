@@ -1,52 +1,41 @@
 import Link from "next/link";
-import { Bell, Menu, MapPin, Search, Sandwich, Pizza, ConciergeBell, ShoppingBasket, Pill, CupSoda, CakeSlice, Flower2, PawPrint, Store, Star, Utensils, ChevronRight } from "lucide-react";
+import { Bell, MapPin, Search, Zap, ChevronRight, Utensils, ShoppingBag, Wrench, Bike, Flame, Compass } from "lucide-react";
 import { supabase } from "../lib/supabase";
-import Fav from "./Fav";
+import Cartao from "./Cartao";
 
 export const dynamic = "force-dynamic";
+const reais = (c: number) => (c / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-const icones: Record<string, typeof Store> = { Lanches: Sandwich, Pizzarias: Pizza, Restaurantes: ConciergeBell, Mercados: ShoppingBasket, "Farmácias": Pill, Bebidas: CupSoda, Doces: CakeSlice, Flores: Flower2, "Pet Shop": PawPrint };
-
-export default async function Home({ searchParams }: { searchParams: Promise<{ q?: string; cat?: string }> }) {
-  const { q, cat } = await searchParams;
-  const categorias = (await supabase?.from("categories").select("id,nome").order("id"))?.data ?? [];
+export default async function Home() {
+  const lojas = (await supabase?.from("stores").select("id,nome,descricao,cidade,logo_url,capa_url,horarios").eq("aprovado", true).order("nome"))?.data ?? [];
   const taxa = (await supabase?.from("config").select("taxa_centavos").single())?.data?.taxa_centavos;
-  const res = await supabase?.from("stores").select("id,nome,descricao,cidade,logo_url,capa_url,category_id").eq("aprovado", true).order("nome");
-  let lojas = res?.data ?? [];
-  if (cat) lojas = lojas.filter(l => l.category_id === Number(cat));
-  if (q) {
-    const termo = q.toLocaleLowerCase("pt-BR");
-    const achados = (await supabase?.from("products").select("store_id").eq("disponivel", true).ilike("nome", `%${q}%`))?.data ?? [];
-    lojas = lojas.filter(l => l.nome.toLocaleLowerCase("pt-BR").includes(termo) || achados.some(p => p.store_id === l.id));
-  }
-  return <main className="c-home">
-    <header className="c-topo">
-      <div className="c-linha">
-        <Link href="/"><img src="/logo-chega.png" alt="Chega+" className="c-logo" /></Link>
-        <div className="c-acoes">
-          <Link href="/pedidos" aria-label="Meus pedidos"><Bell size={28} /></Link>
-          <details><summary aria-label="Menu"><Menu size={32} /></summary>
-            <nav><Link href="/entrar?ir=/cliente">Cliente</Link><Link href="/entrar?ir=/loja">Lojista</Link><Link href="/entrar?ir=/entregador">Entregador</Link><Link href="/entrar">Minha conta</Link></nav>
-          </details>
-        </div>
-      </div>
-      <p className="c-local"><MapPin size={18} /> Pedro Canário - ES</p>
-      <form action="/" className="c-busca"><Search size={22} /><input name="q" defaultValue={q} aria-label="Buscar" placeholder="O que você deseja pedir?" /></form>
+  const ofertas = ((await supabase?.from("products").select("id,nome,preco_centavos,promo_centavos,foto_url,store_id").eq("disponivel", true).not("promo_centavos", "is", null).limit(12))?.data ?? [])
+    .map(p => ({ ...p, loja: lojas.find(l => l.id === p.store_id) })).filter(p => p.loja);
+  return <main className="h-home">
+    <header className="h-topo" style={{ backgroundImage: "linear-gradient(90deg,#fff 45%,#fff0 80%),url(/igreja.jpg)" }}>
+      <div className="h-linha"><img src="/logo-rosa.png" alt="Chega+" /><Link href="/pedidos" aria-label="Meus pedidos"><Bell size={28} /></Link></div>
+      <p className="h-local"><MapPin size={18} /> Pedro Canário - ES</p>
+      <h1>Olá, seja bem-vindo!</h1><p>Sua cidade mais perto de você 💗</p>
     </header>
-    <a href="#lojas"><img className="c-banner" src="/banner.jpg" alt="Chega+ sua fome, mais rápido! Peça agora" /></a>
-    <div className="c-titulo"><h2><Utensils /> Categorias</h2><Link href="/">Ver todas <ChevronRight size={18} /></Link></div>
-    <div className="c-cats">{categorias.map(c => { const Icone = icones[c.nome] ?? Store; return <Link key={c.id} href={`/?cat=${c.id}#lojas`} className={cat === String(c.id) ? "on" : ""}><Icone size={34} /><b>{c.nome}</b></Link>; })}</div>
-    <div className="c-titulo" id="lojas"><h2><Star fill="currentColor" /> Destaques</h2><Link href="/#lojas">Ver mais <ChevronRight size={18} /></Link></div>
-    {!res || res.error ? <p>Não foi possível carregar as lojas agora.</p> : !lojas.length ? <p>Nenhum estabelecimento encontrado.</p> :
-      <div className="c-lojas">{lojas.map(l => <article key={l.id}>
-        <Link href={`/l/${l.id}`}>
-          <div className="c-capa">{l.capa_url && <img src={l.capa_url} alt="" />}{l.logo_url ? <img className="c-marca" src={l.logo_url} alt="" /> : <Store className="c-marca" />}</div>
-          <b>{l.nome}</b><small>{l.descricao || l.cidade}</small>
-          {taxa != null && <span>Entrega {(taxa / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>}
-        </Link>
-        <Fav id={l.id} />
-      </article>)}</div>}
-    <a href="#lojas"><img className="c-banner" src="/faixa.jpg" alt="Entrega rápida e segura!" /></a>
-    <div className="c-parceiros"><Link href="/entrar?ir=/loja">Cadastrar minha loja</Link><Link href="/entrar?ir=/entregador">Quero ser entregador</Link></div>
+    <form action="/agora" className="h-busca"><Search size={22} /><input name="q" aria-label="Buscar" placeholder="O que você precisa hoje?" /></form>
+    <Link href="/agora" className="h-agora"><Zap fill="currentColor" /> PRECISO AGORA <ChevronRight /></Link>
+    <div className="h-grupos">
+      <Link href="/descubra?grupo=comer"><Utensils size={34} />Comer</Link>
+      <Link href="/descubra?grupo=comprar"><ShoppingBag size={34} />Comprar</Link>
+      <div aria-disabled="true"><Wrench size={34} />Resolver<em>em breve</em></div>
+      <div aria-disabled="true"><Bike size={34} />Entregar<em>em breve</em></div>
+    </div>
+    <div className="c-titulo"><h2><Flame color="#ff6a00" /> Ofertas perto de você</h2><Link href="/descubra">Ver todas <ChevronRight size={18} /></Link></div>
+    {!ofertas.length ? <p className="h-vazio">Ainda não há ofertas. As lojas publicam promoções no painel.</p> :
+      <div className="h-ofertas">{ofertas.map(p => <Link key={p.id} href={`/l/${p.store_id}`}>
+        <div className="h-foto">{p.foto_url && <img src={p.foto_url} alt="" />}<span>{Math.round(100 - (100 * p.promo_centavos) / p.preco_centavos)}% OFF</span></div>
+        <b>{p.nome}</b><small>{p.loja?.nome}</small><p>{reais(p.promo_centavos)} <s>{reais(p.preco_centavos)}</s></p>
+      </Link>)}</div>}
+    <Link href="/descubra" className="h-descubra" style={{ backgroundImage: "linear-gradient(90deg,#f7036c 45%,#f7036c00),url(/cidade.jpg)" }}>
+      <Compass size={44} /><div><b>Descubra negócios da cidade</b><small>Explore lojas e serviços em Pedro Canário</small></div><span>Explorar <ChevronRight size={16} /></span>
+    </Link>
+    <div className="c-titulo"><h2>Estabelecimentos</h2><Link href="/descubra">Ver todos <ChevronRight size={18} /></Link></div>
+    {!lojas.length ? <p className="h-vazio">Nenhum estabelecimento aprovado ainda.</p> : <div className="c-lojas">{lojas.slice(0, 6).map(l => <Cartao key={l.id} l={l} taxa={taxa} />)}</div>}
+    <div className="c-parceiros"><Link href="/entrar?ir=/cliente">Sou cliente</Link><Link href="/entrar?ir=/loja">Cadastrar minha loja</Link><Link href="/entrar?ir=/entregador">Quero ser entregador</Link></div>
   </main>;
 }

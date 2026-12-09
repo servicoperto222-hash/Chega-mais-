@@ -1,13 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, ReceiptText, Heart, UserRound } from "lucide-react";
+import { Home, Compass, Zap, ShoppingBag, UserRound } from "lucide-react";
 
-const itens = [["/", "Início", Home], ["/pedidos", "Pedidos", ReceiptText], ["/favoritos", "Favoritos", Heart], ["/entrar", "Perfil", UserRound]] as const;
+const itens = [["/", "Início", Home], ["/descubra", "Descubra", Compass], ["/agora", "Agora", Zap], ["/pedidos", "Pedidos", ShoppingBag], ["/entrar", "Perfil", UserRound]] as const;
 
 export default function Barra() {
   const rota = usePathname();
-  // a página da loja tem o carrinho no fim: a folga abaixo evita cobrir o botão
   return <><div className="c-folga" /><nav className="c-barra">{itens.map(([href, nome, Icone]) =>
-    <Link key={href} href={href} className={rota === href ? "on" : ""}><Icone size={24} />{nome}</Link>)}</nav></>;
+    <Link key={href} href={href} className={(rota === href ? "on " : "") + (nome === "Agora" ? "centro" : "")}><Icone size={nome === "Agora" ? 30 : 24} />{nome}</Link>)}</nav></>;
 }
