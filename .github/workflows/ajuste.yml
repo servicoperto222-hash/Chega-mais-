@@ -1,0 +1,18 @@
+on:
+  push:
+    paths: [.github/workflows/ajuste.yml]
+permissions:
+  contents: write
+jobs:
+  ajuste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: novo-layout
+      - run: |
+          sed -i 's#p\.loja\.nome#p.loja?.nome#' app/page.tsx
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git commit -am ajuste
+          git push
